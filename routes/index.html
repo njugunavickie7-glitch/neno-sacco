@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Nenno Sacco | Book Your Matatu | Routes & Booking</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f0f7f4;
+            color: #1a2a3a;
+        }
+
+        :root {
+            --primary-blue: #0a5c7e;
+            --primary-green: #1b8c6b;
+            --blue-dark: #064663;
+            --green-light: #2bbd8e;
+            --accent-gradient: linear-gradient(135deg, #0a5c7e 0%, #1b8c6b 100%);
+            --gray-light: #f8fafc;
+            --gray-border: #e2e8f0;
+        }
+
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 32px;
+        }
+
+        /* Navbar */
+        .navbar {
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 2px 20px rgba(0, 0, 0, 0.05);
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 1000;
+            padding: 16px 0;
+        }
+
+        .navbar-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo a {
+            font-size: 1.8rem;
+            font-weight: 800;
+            text-decoration: none;
+            color: var(--blue-dark);
+        }
+
+        .logo i {
+            color: var(--primary-green);
+            margin-right: 8px;
+        }
+
+        .sacco-highlight {
+            background: var(--accent-gradient);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+        }
+
+        .nav-links ul {
+            display: flex;
+            gap: 32px;
+            list-style: none;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            font-weight: 600;
+            color: #2d3e50;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover, .nav-links a.active {
+            color: var(--primary-green);
+        }
+
+        .btn-outline-light {
+            border: 2px solid var(--primary-blue);
+            padding: 10px 24px;
+            border-radius: 40px;
+            text-decoration: none;
+            font-weight: 600;
+            color: var(--primary-blue);
+            transition: all 0.3s;
+        }
+
+        .btn-outline-light:hover {
+            background: var(--accent-gradient);
+            color: white;
+            border-color: transparent;
+        }
+
+        .mobile-menu-toggle {
+            display: none;
+            font-size: 28px;
+            cursor: pointer;
+            color: var(--primary-blue);
+        }
+
+        /* Main Content */
+        .page-header {
+            background: var(--accent-gradient);
+            color: white;
+            padding: 120px 0 60px;
+            text-align: center;
+        }
+
+        .page-header h1 {
+            font-size: 3rem;
+            margin-bottom: 16px;
+        }
+
+        /* Route Selection Cards */
+        .routes-selection {
+            padding: 60px 0;
+        }
+
+        .route-cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 32px;
+            margin-bottom: 60px;
+        }
+
+        .route-select-card {
+            background: white;
+            border-radius: 24px;
+            padding: 28px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid var(--gray-border);
+            text-align: center;
+        }
+
+        .route-select-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.1);
+            border-color: var(--primary-green);
+        }
+
+        .route-select-card.selected {
+            border-color: var(--primary-green);
+            background: linear-gradient(135deg, rgba(27,140,107,0.05), rgba(10,92,126,0.05));
+        }
+
+        .route-icon {
+            font-size: 3rem;
+            color: var(--primary-green);
+            margin-bottom: 16px;
+        }
+
+        .route-select-card h3 {
+            font-size: 1.5rem;
+            margin-bottom: 12px;
+            color: var(--blue-dark);
+        }
+
+        .route-price {
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--primary-green);
+            margin: 16px 0;
+        }
+
+        .route-price small {
+            font-size: 0.9rem;
+            font-weight: normal;
+        }
+
+        /* Vehicles Section */
+        .vehicles-section {
+            background: white;
+            border-radius: 32px;
+            padding: 40px;
+            margin-top: 40px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            display: none;
+        }
+
+        .vehicles-section.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .section-title {
+            font-size: 1.8rem;
+            color: var(--blue-dark);
+            margin-bottom: 8px;
+        }
+
+        .selected-route-info {
+            background: var(--gray-light);
+            padding: 16px 24px;
+            border-radius: 16px;
+            margin: 20px 0;
+            display: inline-block;
+        }
+
+        .vehicles-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 24px;
+            margin: 32px 0;
+        }
+
+        .vehicle-card {
+            border: 1px solid var(--gray-border);
+            border-radius: 20px;
+            padding: 24px;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .vehicle-card:hover {
+            border-color: var(--primary-green);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+        }
+
+        .vehicle-card.selected-vehicle {
+            border: 2px solid var(--primary-green);
+            background: rgba(27,140,107,0.05);
+        }
+
+        .vehicle-name {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--blue-dark);
+            margin-bottom: 8px;
+        }
+
+        .vehicle-type {
+            display: inline-block;
+            background: #e8f5e9;
+            color: var(--primary-green);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin: 8px 0;
+        }
+
+        .vehicle-details {
+            display: flex;
+            gap: 16px;
+            margin: 16px 0;
+            font-size: 0.9rem;
+            color: #5a6e7c;
+            flex-wrap: wrap;
+        }
+
+        .departure-time {
+            background: var(--accent-gradient);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 40px;
+            display: inline-block;
+            font-weight: 600;
+            margin: 12px 0;
+        }
+
+        .seat-info {
+            font-size: 0.85rem;
+            color: var(--primary-blue);
+            margin: 8px 0;
+        }
+
+        .btn-select-vehicle {
+            width: 100%;
+            padding: 12px;
+            background: var(--primary-green);
+            color: white;
+            border: none;
+            border-radius: 40px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+            margin-top: 16px;
+        }
+
+        .btn-select-vehicle:hover {
+            background: var(--blue-dark);
+        }
+
+        /* Payment Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 32px;
+            max-width: 500px;
+            width: 90%;
+            padding: 32px;
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .payment-form {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .payment-form input {
+            padding: 14px;
+            border: 1px solid var(--gray-border);
+            border-radius: 12px;
+            font-size: 1rem;
+        }
+
+        .btn-pay {
+            background: var(--accent-gradient);
+            color: white;
+            padding: 14px;
+            border: none;
+            border-radius: 40px;
+            font-weight: 700;
+            font-size: 1.1rem;
+            cursor: pointer;
+        }
+
+        /* Ticket Modal */
+        .ticket {
+            background: linear-gradient(135deg, #fff, var(--gray-light));
+            border-radius: 24px;
+            padding: 24px;
+        }
+
+        .ticket-header {
+            text-align: center;
+            border-bottom: 2px dashed var(--gray-border);
+            padding-bottom: 16px;
+            margin-bottom: 16px;
+        }
+
+        .driver-info {
+            background: rgba(27,140,107,0.1);
+            padding: 16px;
+            border-radius: 16px;
+            margin: 16px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .copy-btn {
+            background: var(--primary-blue);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 40px;
+            cursor: pointer;
+        }
+
+        .btn-close {
+            background: var(--primary-green);
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 40px;
+            cursor: pointer;
+            width: 100%;
+            font-weight: 600;
+            margin-top: 16px;
+        }
+
+        .success-notification {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: var(--primary-green);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 40px;
+            z-index: 1500;
+            animation: slideInRight 0.3s ease;
+            display: none;
+        }
+
+        @keyframes slideInRight {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        /* Footer */
+        .site-footer {
+            background: #0a2a36;
+            color: #cbd5e1;
+            padding: 60px 0 20px;
+            margin-top: 60px;
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 40px;
+        }
+
+        .footer-bottom {
+            text-align: center;
+            padding-top: 40px;
+            margin-top: 40px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+                position: absolute;
+                top: 70px;
+                left: 0;
+                width: 100%;
+                background: white;
+                padding: 20px;
+                box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+            }
+            .nav-links.active {
+                display: block;
+            }
+            .nav-links ul {
+                flex-direction: column;
+                align-items: center;
+                gap: 20px;
+            }
+            .mobile-menu-toggle {
+                display: block;
+            }
+            .container {
+                padding: 0 20px;
+            }
+            .page-header h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<header class="navbar">
+    <div class="container navbar-container">
+        <div class="logo">
+            <a href="index.html">
+                <i class="fas fa-bus-alt"></i> 
+                <span>Nenno <span class="sacco-highlight">Sacco</span></span>
+            </a>
+        </div>
+        <nav class="nav-links">
+            <ul>
+                <li><a href="../index.html">Home</a></li>
+                <li><a href="index.html" class="active">Routes</a></li>
+                <li><a href="index.html#why-us">Why Us</a></li>
+                <li><a href="index.html#offices">Offices</a></li>
+            </ul>
+        </nav>
+        <div class="nav-cta">
+            <a href="#" class="btn-outline-light" onclick="resetPage()">New Booking</a>
+        </div>
+        <div class="mobile-menu-toggle">
+            <i class="fas fa-bars"></i>
+        </div>
+    </div>
+</header>
+
+<div class="page-header">
+    <div class="container">
+        <h1><i class="fas fa-route"></i> Book Your Matatu</h1>
+        <p>Select a route, choose your 18-seater matatu, and secure your seat</p>
+    </div>
+</div>
+
+<section class="routes-selection">
+    <div class="container">
+        <h2 style="text-align: center; margin-bottom: 40px;">Choose Your Route</h2>
+        <div class="route-cards-grid" id="routeCards">
+            <!-- Route 1: Embu ↔ Nairobi -->
+            <div class="route-select-card" data-route="embu-nairobi" data-price="600" data-from="Embu" data-to="Nairobi">
+                <div class="route-icon"><i class="fas fa-mountain"></i></div>
+                <h3>Embu ↔ Nairobi</h3>
+                <p>Daily matatu service between Embu and Nairobi</p>
+                <div class="route-price">KSh 600 <small>per seat</small></div>
+                <i class="fas fa-chevron-right" style="color: var(--primary-green);"></i>
+            </div>
+            <!-- Route 2: Nairobi ↔ Mombasa -->
+            <div class="route-select-card" data-route="nairobi-mombasa" data-price="1500" data-from="Nairobi" data-to="Mombasa">
+                <div class="route-icon"><i class="fas fa-umbrella-beach"></i></div>
+                <h3>Nairobi ↔ Mombasa</h3>
+                <p>Long distance matatu to the coast</p>
+                <div class="route-price">KSh 1,500 <small>per seat</small></div>
+                <i class="fas fa-chevron-right"></i>
+            </div>
+            <!-- Route 3: Nairobi ↔ Kisumu -->
+            <div class="route-select-card" data-route="nairobi-kisumu" data-price="1000" data-from="Nairobi" data-to="Kisumu">
+                <div class="route-icon"><i class="fas fa-water"></i></div>
+                <h3>Nairobi ↔ Kisumu</h3>
+                <p>Western route matatu service</p>
+                <div class="route-price">KSh 1,000 <small>per seat</small></div>
+                <i class="fas fa-chevron-right"></i>
+            </div>
+        </div>
+
+        <!-- Vehicles Section (initially hidden) -->
+        <div id="vehiclesSection" class="vehicles-section">
+            <div id="selectedRouteDisplay"></div>
+            <h3 class="section-title"><i class="fas fa-bus"></i> Available Matatus (18 Seaters)</h3>
+            <p>Select your preferred departure time</p>
+            <div id="vehiclesGrid" class="vehicles-grid"></div>
+        </div>
+    </div>
+</section>
+
+<!-- Payment Modal -->
+<div id="paymentModal" class="modal">
+    <div class="modal-content">
+        <h3 style="margin-bottom: 20px;"><i class="fas fa-credit-card"></i> Complete Payment</h3>
+        <div id="paymentDetails"></div>
+        <form id="paymentForm" class="payment-form">
+            <input type="text" placeholder="Full Name" id="passengerName" required>
+            <input type="email" placeholder="Email Address" id="passengerEmail" required>
+            <input type="tel" placeholder="Phone Number" id="passengerPhone" required>
+            <button type="submit" class="btn-pay"><i class="fas fa-check-circle"></i> Simulate Payment</button>
+        </form>
+        <button onclick="closePaymentModal()" style="margin-top: 16px; background: none; border: none; color: #999; cursor: pointer;">Cancel</button>
+    </div>
+</div>
+
+<!-- Ticket/Success Modal -->
+<div id="ticketModal" class="modal">
+    <div class="modal-content" style="max-width: 550px;">
+        <div id="ticketContent"></div>
+        <button class="btn-close" onclick="closeTicketModal()"><i class="fas fa-check"></i> Close</button>
+    </div>
+</div>
+
+<!-- Success Notification -->
+<div id="successNotification" class="success-notification">
+    <i class="fas fa-check-circle"></i> Booking successful!
+</div>
+
+<script>
+    // Route data with standard 18-seater matatus (no luxury amenities)
+    const routeVehicles = {
+        'embu-nairobi': {
+            vehicles: [
+                { name: 'Nenno Shuttle', type: '18-Seater Matatu', time: '06:00 AM', regNumber: 'KCD 123A', seats: '18 seater' },
+                { name: 'Nenno Express', type: '18-Seater Matatu', time: '10:30 AM', regNumber: 'KCD 456B', seats: '18 seater' },
+                { name: 'Nenno Star', type: '18-Seater Matatu', time: '02:00 PM', regNumber: 'KCD 789C', seats: '18 seater' }
+            ]
+        },
+        'nairobi-mombasa': {
+            vehicles: [
+                { name: 'Mombasa Rider', type: '18-Seater Matatu', time: '06:00 AM', regNumber: 'KCM 001A', seats: '18 seater' },
+                { name: 'Coast Express', type: '18-Seater Matatu', time: '08:00 AM', regNumber: 'KCM 002B', seats: '18 seater' },
+                { name: 'Safari Link', type: '18-Seater Matatu', time: '10:00 PM', regNumber: 'KCM 003C', seats: '18 seater' }
+            ]
+        },
+        'nairobi-kisumu': {
+            vehicles: [
+                { name: 'Kisumu Flyer', type: '18-Seater Matatu', time: '06:30 AM', regNumber: 'KCK 101A', seats: '18 seater' },
+                { name: 'Lake Express', type: '18-Seater Matatu', time: '11:00 AM', regNumber: 'KCK 102B', seats: '18 seater' },
+                { name: 'Western Star', type: '18-Seater Matatu', time: '04:00 PM', regNumber: 'KCK 103C', seats: '18 seater' }
+            ]
+        }
+    };
+
+    // Driver contacts for each route
+    const driverContacts = {
+        'embu-nairobi': { name: 'John Mwangi', phone: '+254 712 345 001', vehicle: 'Nenno Shuttle' },
+        'nairobi-mombasa': { name: 'Hassan Omar', phone: '+254 723 456 002', vehicle: 'Mombasa Rider' },
+        'nairobi-kisumu': { name: 'Peter Omondi', phone: '+254 734 567 003', vehicle: 'Kisumu Flyer' }
+    };
+
+    let selectedRouteData = null;
+    let selectedVehicleData = null;
+
+    // Reset page function - clears selections and modals
+    function resetPage() {
+        // Clear selected route and vehicle
+        selectedRouteData = null;
+        selectedVehicleData = null;
+        
+        // Remove selected class from route cards
+        document.querySelectorAll('.route-select-card').forEach(c => c.classList.remove('selected'));
+        
+        // Hide vehicles section
+        const vehiclesSection = document.getElementById('vehiclesSection');
+        vehiclesSection.classList.remove('active');
+        
+        // Clear vehicles grid
+        document.getElementById('vehiclesGrid').innerHTML = '';
+        
+        // Clear selected route display
+        document.getElementById('selectedRouteDisplay').innerHTML = '';
+        
+        // Close any open modals
+        closePaymentModal();
+        closeTicketModal();
+        
+        // Scroll to top smoothly
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        
+        // Show temporary message
+        showNotification('Ready for new booking!');
+    }
+    
+    function showNotification(message) {
+        const notification = document.getElementById('successNotification');
+        notification.innerHTML = `<i class="fas fa-info-circle"></i> ${message}`;
+        notification.style.display = 'block';
+        setTimeout(() => {
+            notification.style.display = 'none';
+        }, 2000);
+    }
+
+    // Handle route selection
+    document.querySelectorAll('.route-select-card').forEach(card => {
+        card.addEventListener('click', function() {
+            // Remove selected class from all
+            document.querySelectorAll('.route-select-card').forEach(c => c.classList.remove('selected'));
+            this.classList.add('selected');
+            
+            const routeKey = this.dataset.route;
+            const price = this.dataset.price;
+            const fromCity = this.dataset.from;
+            const toCity = this.dataset.to;
+            
+            selectedRouteData = { routeKey, price, from: fromCity, to: toCity };
+            
+            // Display vehicles section
+            const vehiclesSection = document.getElementById('vehiclesSection');
+            vehiclesSection.classList.add('active');
+            
+            // Show selected route info
+            const displayDiv = document.getElementById('selectedRouteDisplay');
+            displayDiv.innerHTML = `
+                <div class="selected-route-info">
+                    <strong><i class="fas fa-map-marker-alt"></i> ${fromCity} → ${toCity}</strong> 
+                    | Fare: KSh ${parseInt(price).toLocaleString()} | <i class="fas fa-tag"></i> Click any matatu to proceed
+                </div>
+            `;
+            
+            // Load vehicles
+            const routeVehiclesData = routeVehicles[routeKey];
+            const vehiclesGrid = document.getElementById('vehiclesGrid');
+            vehiclesGrid.innerHTML = '';
+            
+            routeVehiclesData.vehicles.forEach((vehicle, index) => {
+                const vehicleCard = document.createElement('div');
+                vehicleCard.className = 'vehicle-card';
+                vehicleCard.innerHTML = `
+                    <div class="vehicle-name"><i class="fas fa-bus"></i> ${vehicle.name}</div>
+                    <div class="vehicle-type">${vehicle.type}</div>
+                    <div class="vehicle-details">
+                        <span><i class="fas fa-id-card"></i> ${vehicle.regNumber}</span>
+                        <span><i class="fas fa-chair"></i> ${vehicle.seats}</span>
+                    </div>
+                    <div class="departure-time"><i class="far fa-clock"></i> Departure: ${vehicle.time}</div>
+                    <div class="seat-info">
+                        <i class="fas fa-users"></i> Standard seating · No WiFi · No TV
+                    </div>
+                    <button class="btn-select-vehicle" data-vehicle-index="${index}">Select & Book →</button>
+                `;
+                vehiclesGrid.appendChild(vehicleCard);
+            });
+            
+            // Add event listeners to new buttons
+            document.querySelectorAll('.btn-select-vehicle').forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    const vehicleIndex = parseInt(this.dataset.vehicleIndex);
+                    const vehicle = routeVehiclesData.vehicles[vehicleIndex];
+                    selectedVehicleData = { ...vehicle, index: vehicleIndex };
+                    
+                    // Highlight selected vehicle
+                    document.querySelectorAll('.vehicle-card').forEach(card => card.classList.remove('selected-vehicle'));
+                    this.closest('.vehicle-card').classList.add('selected-vehicle');
+                    
+                    // Show payment modal
+                    showPaymentModal();
+                });
+            });
+        });
+    });
+    
+    function showPaymentModal() {
+        if (!selectedRouteData || !selectedVehicleData) {
+            alert('Please select a route and matatu first');
+            return;
+        }
+        
+        const modal = document.getElementById('paymentModal');
+        const paymentDetails = document.getElementById('paymentDetails');
+        paymentDetails.innerHTML = `
+            <div style="background: #e8f5e9; padding: 16px; border-radius: 16px; margin-bottom: 20px;">
+                <p><strong>${selectedRouteData.from} → ${selectedRouteData.to}</strong></p>
+                <p>Matatu: ${selectedVehicleData.name} (${selectedVehicleData.regNumber})</p>
+                <p>Departure: ${selectedVehicleData.time}</p>
+                <p style="font-size: 1.5rem; font-weight: bold; color: var(--primary-green);">Total: KSh ${selectedRouteData.price}</p>
+            </div>
+        `;
+        modal.classList.add('active');
+    }
+    
+    function closePaymentModal() {
+        const modal = document.getElementById('paymentModal');
+        modal.classList.remove('active');
+        document.getElementById('paymentForm').reset();
+    }
+    
+    // Handle payment simulation
+    document.getElementById('paymentForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        const passengerName = document.getElementById('passengerName').value.trim();
+        const passengerEmail = document.getElementById('passengerEmail').value.trim();
+        const passengerPhone = document.getElementById('passengerPhone').value.trim();
+        
+        if (!passengerName || !passengerEmail || !passengerPhone) {
+            alert('Please fill in all passenger details');
+            return;
+        }
+        
+        // Simulate payment processing
+        const processingDiv = document.createElement('div');
+        processingDiv.style.textAlign = 'center';
+        processingDiv.style.padding = '20px';
+        processingDiv.innerHTML = '<i class="fas fa-spinner fa-pulse"></i> Processing payment...';
+        const modalContent = document.querySelector('#paymentModal .modal-content');
+        modalContent.appendChild(processingDiv);
+        
+        setTimeout(() => {
+            processingDiv.remove();
+            
+            // Generate random ticket ID
+            const ticketId = 'NN' + Math.floor(Math.random() * 1000000);
+            const bookingTime = new Date().toLocaleString();
+            
+            // Get driver info based on route
+            const driver = driverContacts[selectedRouteData.routeKey] || driverContacts['embu-nairobi'];
+            
+            const booking = {
+                ticketId: ticketId,
+                passengerName: passengerName,
+                passengerEmail: passengerEmail,
+                passengerPhone: passengerPhone,
+                route: `${selectedRouteData.from} → ${selectedRouteData.to}`,
+                vehicle: selectedVehicleData.name,
+                vehicleReg: selectedVehicleData.regNumber,
+                departureTime: selectedVehicleData.time,
+                price: selectedRouteData.price,
+                bookingTime: bookingTime,
+                driverName: driver.name,
+                driverPhone: driver.phone,
+                driverVehicle: driver.vehicle
+            };
+            
+            closePaymentModal();
+            showTicketModal(booking);
+            
+            // Reset form fields after successful booking
+            document.getElementById('paymentForm').reset();
+            
+            // Show success notification
+            showNotification('Booking confirmed! Check your ticket below.');
+            
+        }, 1500);
+    });
+    
+    function showTicketModal(booking) {
+        const modal = document.getElementById('ticketModal');
+        const ticketContent = document.getElementById('ticketContent');
+        
+        ticketContent.innerHTML = `
+            <div class="ticket">
+                <div class="ticket-header">
+                    <i class="fas fa-bus-alt" style="font-size: 2.5rem; color: var(--primary-green);"></i>
+                    <h2 style="color: var(--blue-dark); margin-top: 8px;">Booking Confirmed!</h2>
+                    <p>Ticket #${booking.ticketId}</p>
+                </div>
+                
+                <div style="margin: 16px 0;">
+                    <p><strong><i class="fas fa-user"></i> Passenger:</strong> ${booking.passengerName}</p>
+                    <p><strong><i class="fas fa-route"></i> Route:</strong> ${booking.route}</p>
+                    <p><strong><i class="fas fa-bus"></i> Matatu:</strong> ${booking.vehicle} (${booking.vehicleReg})</p>
+                    <p><strong><i class="far fa-clock"></i> Departure:</strong> ${booking.departureTime}</p>
+                    <p><strong><i class="fas fa-tag"></i> Fare Paid:</strong> KSh ${booking.price}</p>
+                    <p><strong><i class="far fa-calendar"></i> Booked on:</strong> ${booking.bookingTime}</p>
+                </div>
+                
+                <div class="driver-info">
+                    <div>
+                        <strong><i class="fas fa-user-check"></i> Driver: ${booking.driverName}</strong><br>
+                        <span style="font-size: 0.9rem;">Matatu: ${booking.driverVehicle}</span>
+                    </div>
+                    <div>
+                        <span id="driverPhoneSpan" style="font-weight: 700; font-size: 1.1rem;">📞 ${booking.driverPhone}</span>
+                        <button class="copy-btn" onclick="copyDriverPhone('${booking.driverPhone}')"><i class="fas fa-copy"></i> Copy</button>
+                    </div>
+                </div>
+                
+                <div style="background: #fef3c7; padding: 12px; border-radius: 12px; margin-top: 16px; text-align: center;">
+                    <i class="fas fa-info-circle"></i> <strong>Driver will call you shortly</strong><br>
+                    <small style="font-size: 0.8rem;">Please be ready at your pickup location 30 minutes before departure</small>
+                </div>
+                
+                <div style="margin-top: 12px; font-size: 0.8rem; text-align: center; color: #999;">
+                    <i class="fas fa-chair"></i> Standard 18-seater matatu · No WiFi/TV
+                </div>
+            </div>
+        `;
+        
+        modal.classList.add('active');
+    }
+    
+    function copyDriverPhone(phone) {
+        navigator.clipboard.writeText(phone).then(() => {
+            const btn = event.target.closest('.copy-btn');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<i class="fas fa-check"></i> Copied!';
+            setTimeout(() => {
+                btn.innerHTML = originalText;
+            }, 2000);
+        });
+    }
+    
+    function closeTicketModal() {
+        const modal = document.getElementById('ticketModal');
+        modal.classList.remove('active');
+    }
+    
+    // Close modals when clicking outside
+    window.onclick = function(event) {
+        const paymentModal = document.getElementById('paymentModal');
+        const ticketModal = document.getElementById('ticketModal');
+        if (event.target === paymentModal) closePaymentModal();
+        if (event.target === ticketModal) closeTicketModal();
+    }
+    
+    // Mobile menu toggle
+    window.addEventListener('DOMContentLoaded', () => {
+        const toggle = document.querySelector('.mobile-menu-toggle');
+        const navLinks = document.querySelector('.nav-links');
+        if (toggle) {
+            toggle.addEventListener('click', () => {
+                navLinks.classList.toggle('active');
+                const icon = toggle.querySelector('i');
+                if (icon.classList.contains('fa-bars')) {
+                    icon.classList.remove('fa-bars');
+                    icon.classList.add('fa-times');
+                } else {
+                    icon.classList.remove('fa-times');
+                    icon.classList.add('fa-bars');
+                }
+            });
+        }
+    });
+</script>
+
+<footer class="site-footer">
+    <div class="container">
+        <div class="footer-grid">
+            <div>
+                <div class="footer-logo"><i class="fas fa-bus-alt"></i> Nenno Sacco</div>
+                <p>Reliable matatu service across Kenya.</p>
+            </div>
+            <div>
+                <h4>Quick Links</h4>
+                <ul style="list-style: none;">
+                    <li><a href="index.html" style="color: #cbd5e1;">Home</a></li>
+                    <li><a href="index.php" style="color: #cbd5e1;">Routes</a></li>
+                </ul>
+            </div>
+            <div>
+                <h4>Contact</h4>
+                <p><i class="fas fa-phone"></i> +254 700 111 222</p>
+                <p><i class="fas fa-envelope"></i> travel@nennosacco.co.ke</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2025 Nenno Sacco. All rights reserved.</p>
+        </div>
+    </div>
+</footer>
+
+</body>
+</html>
